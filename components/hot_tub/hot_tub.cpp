@@ -480,8 +480,6 @@ void HotTub::Request_Pump_1(int PumpReq) {
       }
       break;
     }
-      break;
-    }
     case PUMP_ON: {
       Pump1State = PUMP_ON;
       break;
