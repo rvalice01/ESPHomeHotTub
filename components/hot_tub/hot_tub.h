@@ -7,6 +7,7 @@
 #include "esphome/core/log.h"
 #include "esphome/components/api/custom_api_device.h"
 #include "esphome/components/sensor/sensor.h"
+#include "esphome/core/string_ref.h"
 
 namespace esphome {
 namespace hot_tub {
@@ -30,10 +31,11 @@ class HotTub : public Component, public api::CustomAPIDevice {
   void On_Pump_2_Button();
   void On_Reset_Button();
 
-  void on_commanded_temperature_changed(std::string state);
-  void on_commanded_filter_cycle(std::string state);
-  void on_commanded_inhibit_heating(std::string state);
-  void on_commanded_debug(std::string state);
+  void on_commanded_temperature_changed(StringRef state);
+  void on_commanded_filter_cycle(StringRef state);
+  void on_commanded_inhibit_heating(StringRef state);
+  void on_commanded_debug(StringRef state);
+
 
  private:
   // --- Publish helper ---

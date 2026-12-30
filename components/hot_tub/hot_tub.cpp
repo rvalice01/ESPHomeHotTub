@@ -133,12 +133,20 @@ void HotTub::publish_if_changed_() {
 
 // -------------------- HA callbacks --------------------
 
-void HotTub::on_commanded_temperature_changed(std::string state) {
-  CommandedTemp = std::stoi(state);
+void HotTub::on_commanded_temperature_changed(StringRef state) {
+  std::string s = state.str();
+  if (!s.empty() && std::isdigit(static_cast<unsigned char>(s[0]))) {
+    CommandedTemp = std::stof(s);
+  }
 }
 
-void HotTub::on_commanded_filter_cycle(std::string state) {
-  FilterCycleActive = (bool) std::stoi(state);
+void HotTub::on_commanded_filter_cycle(StringRef state) {
+  std::string s = state.str();
+  if (s.empty() || !std::isdigit(static_cast<unsigned char>(s[0]))) {
+    return;
+  }
+
+  FilterCycleActive = (bool) std::stoi(s);
 
   // check pump state and turn on if necessary
   if ((FilterCycleActive == true) && (Pump1State == PUMP_OFF)) {
@@ -154,13 +162,19 @@ void HotTub::on_commanded_filter_cycle(std::string state) {
   }
 }
 
-void HotTub::on_commanded_inhibit_heating(std::string state) {
-  InhibitHeating = (bool) std::stoi(state);
-  ESP_LOGD(TAG, "Inhibit Heating %d", (int) InhibitHeating);
+void HotTub::on_commanded_inhibit_heating(StringRef state) {
+  std::string s = state.str();
+  if (!s.empty() && std::isdigit(static_cast<unsigned char>(s[0]))) {
+    InhibitHeating = (bool) std::stoi(s);
+    ESP_LOGD(TAG, "Inhibit Heating %d", (int) InhibitHeating);
+  }
 }
 
-void HotTub::on_commanded_debug(std::string state) {
-  Hot_Tub_Debug = (bool) std::stoi(state);
+void HotTub::on_commanded_debug(StringRef state) {
+  std::string s = state.str();
+  if (!s.empty() && std::isdigit(static_cast<unsigned char>(s[0]))) {
+    Hot_Tub_Debug = (bool) std::stoi(s);
+  }
 }
 
 // -------------------- Core logic (ported from your header) --------------------
@@ -460,14 +474,12 @@ void HotTub::Request_Pump_1(int PumpReq) {
   switch (PumpReq) {
     case PUMP_OFF: {
       if ((HeatingActive == HEAT_ON) || (FilterCycleActive == true)) {
-        if (Pump1State == PUMP_ON) {
-          Pump1State = PUMP_HIGH;
-        } else {
-          Pump1State = PUMP_ON;
-        }
+        Pump1State = PUMP_ON;
       } else {
         Pump1State = PUMP_OFF;
       }
+      break;
+    }
       break;
     }
     case PUMP_ON: {
