@@ -47,7 +47,7 @@ void HotTub::setup() {
   // subscribe to HA input_number states
   subscribe_homeassistant_state(&HotTub::on_commanded_temperature_changed, "input_number.hot_tub_temperature");
   subscribe_homeassistant_state(&HotTub::on_commanded_filter_cycle, "input_number.filter_cycle_active");
-  subscribe_homeassistant_state(&HotTub::on_commanded_inhibit_heating, "input_boolean.inhibit_heating");
+  subscribe_homeassistant_state(&HotTub::on_commanded_inhibit_heating, "input_boolean.hot_tub_inhibit_heating");
   subscribe_homeassistant_state(&HotTub::on_commanded_debug, "input_number.hot_tub_debug");
 
   // initialize temperature with 1 a/d read
