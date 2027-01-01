@@ -47,7 +47,7 @@ void HotTub::setup() {
   // subscribe to HA input_number states
   subscribe_homeassistant_state(&HotTub::on_commanded_temperature_changed, "input_number.hot_tub_temperature");
   subscribe_homeassistant_state(&HotTub::on_commanded_filter_cycle, "input_number.filter_cycle_active");
-  subscribe_homeassistant_state(&HotTub::on_commanded_inhibit_heating, "input_number.inhibit_heating");
+  subscribe_homeassistant_state(&HotTub::on_commanded_inhibit_heating, "input_boolean.inhibit_heating");
   subscribe_homeassistant_state(&HotTub::on_commanded_debug, "input_number.hot_tub_debug");
 
   // initialize temperature with 1 a/d read
@@ -164,10 +164,12 @@ void HotTub::on_commanded_filter_cycle(StringRef state) {
 
 void HotTub::on_commanded_inhibit_heating(StringRef state) {
   std::string s = state.str();
-  if (!s.empty() && std::isdigit(static_cast<unsigned char>(s[0]))) {
-    InhibitHeating = (bool) std::stoi(s);
-    ESP_LOGD(TAG, "Inhibit Heating %d", (int) InhibitHeating);
+  if (s == "on") {
+    InhibitHeating = true;
+  } else if (s == "off") {
+    InhibitHeating = false;
   }
+  ESP_LOGD(TAG, "Inhibit Heating %d", (int) InhibitHeating);
 }
 
 void HotTub::on_commanded_debug(StringRef state) {
